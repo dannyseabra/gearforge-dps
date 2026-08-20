@@ -16,7 +16,7 @@ inspectable.
 
 ## How to install
 
-No installer, no dependencies - each tool is a single portable exe.
+No installer, no dependencies - a single portable exe.
 
 1. Go to the [latest release](https://github.com/dannyseabra/gearforge-dps/releases/latest).
 2. Download **GearforgeOverlay.exe**.
