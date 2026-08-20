@@ -1,0 +1,37 @@
+{
+  "name": "gearforge-overlay",
+  "productName": "GearforgeOverlay",
+  "version": "0.1.0",
+  "description": "Open-source in-game overlay DPS meter for Soulbound. Reads the game's local combat logs; nothing is uploaded.",
+  "author": "Danny Seabra",
+  "license": "MIT",
+  "homepage": "https://github.com/dannyseabra/gearforge-dps",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win portable"
+  },
+  "devDependencies": {
+    "electron": "^32.3.3",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "design.dannyseabra.gearforge.overlay",
+    "productName": "GearforgeOverlay",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer/**",
+      "assets/**"
+    ],
+    "win": {
+      "target": "portable"
+    },
+    "portable": {
+      "artifactName": "GearforgeOverlay.exe"
+    }
+  }
+}
