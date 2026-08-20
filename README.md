@@ -12,6 +12,36 @@ repo, so every line of code you might run is inspectable:
   web meter at gearforge.dannyseabra.design/dps. Browsers cannot read the
   game's log folder, so this serves it to the web page on 127.0.0.1 only.
 
+## How to install
+
+No installer, no dependencies - each tool is a single portable exe.
+
+1. Go to the [latest release](https://github.com/dannyseabra/gearforge-dps/releases/latest).
+2. Download what you want:
+   - **GearforgeOverlay.exe** - the in-game overlay meter (most people want this).
+   - **GearforgeDPS.exe** - only if you prefer the web meter at
+     [gearforge.dannyseabra.design/dps](https://gearforge.dannyseabra.design/dps);
+     run it and the web page finds it automatically.
+3. In Soulbound, enable **combat logging** in the game settings.
+4. Double-click the exe. **Windows SmartScreen will warn on first run** - that
+   is what Windows says about every program from a small developer without a
+   paid code-signing certificate. Click "More info", then "Run anyway". You
+   only see it once.
+5. Play. The meter picks up each run by itself.
+
+### Verify your download
+
+Two independent checks, because "trust me" is not a security model:
+
+- **Checksum.** In PowerShell: `Get-FileHash .\GearforgeOverlay.exe` - the
+  SHA-256 must match the value published in the release notes.
+- **VirusTotal.** Each release's notes link the VirusTotal report for the
+  exact files uploaded (the link is keyed to the file's hash, so it can only
+  ever show a scan of the very bytes you downloaded). Note that unsigned
+  Electron apps commonly trip a couple of heuristic engines out of ~70; the
+  point of this repo is that you can read the source and build the exe
+  yourself to compare.
+
 ## Why open source
 
 Tools that read your game files deserve scrutiny. This code is public so you
