@@ -1,16 +1,12 @@
 # gearforge-dps
 
-Open-source DPS tools for [Soulbound](https://soulbound.game), companions to
-[Gearforge](https://gearforge.dannyseabra.design). Two small programs, one
-repo, so every line of code you might run is inspectable:
-
-- **overlay/** - GearforgeOverlay, a native in-game overlay DPS meter
-  (Electron). A frameless always-on-top window that tails Soulbound's combat
-  log and shows live per-ability damage with crit / heavy / devastating
-  breakdowns, a room timeline, and healing/shield tracking.
-- **bridge/** - GearforgeDPS bridge (Go), the tiny local companion for the
-  web meter at gearforge.dannyseabra.design/dps. Browsers cannot read the
-  game's log folder, so this serves it to the web page on 127.0.0.1 only.
+**GearforgeOverlay** - an open-source native in-game overlay DPS meter for
+[Soulbound](https://soulbound.game), companion to
+[Gearforge](https://gearforge.dannyseabra.design). A frameless always-on-top
+window that tails Soulbound's combat log and shows live per-ability damage
+with crit / heavy / devastating breakdowns, a floor timeline, and
+healing/shield tracking. The code is public so every line you might run is
+inspectable.
 
 <p align="center">
   <img src="screenshots/overlay.png" width="360" alt="The overlay: floor timeline, DPS, crit/heavy/devastating chances, per-ability split bars, healing and shield lines">
@@ -23,11 +19,7 @@ repo, so every line of code you might run is inspectable:
 No installer, no dependencies - each tool is a single portable exe.
 
 1. Go to the [latest release](https://github.com/dannyseabra/gearforge-dps/releases/latest).
-2. Download what you want:
-   - **GearforgeOverlay.exe** - the in-game overlay meter (most people want this).
-   - **GearforgeDPS.exe** - only if you prefer the web meter at
-     [gearforge.dannyseabra.design/dps](https://gearforge.dannyseabra.design/dps);
-     run it and the web page finds it automatically.
+2. Download **GearforgeOverlay.exe**.
 3. In Soulbound, enable **combat logging** in the game settings.
 4. Double-click the exe. **Windows SmartScreen will warn on first run** - that
    is what Windows says about every program from a small developer without a
@@ -57,9 +49,7 @@ can see exactly what it does - and, just as importantly, what it does not do.
 writes its combat log to your own disk (an officially sanctioned feature for
 personal parse tools); these programs only ever read that file. The overlay's
 sole network traffic is fetching ability icon images from the Gearforge site;
-its renderer has a Content-Security-Policy with no `connect-src` at all. The
-bridge listens on 127.0.0.1 only and accepts requests only from the Gearforge
-site and localhost dev origins.
+its renderer has a Content-Security-Policy with no `connect-src` at all.
 
 ## GearforgeOverlay (overlay/)
 
@@ -91,18 +81,6 @@ npm run build     # portable exe in overlay/dist/GearforgeOverlay.exe
 ```
 
 Or run from source with `npm start`.
-
-## Bridge (bridge/)
-
-Build:
-
-```
-cd bridge
-go build -o GearforgeDPS.exe
-```
-
-It is a console program on purpose: the window shows what it is reading and
-serving, and closing the window stops it.
 
 ## Notices
 
