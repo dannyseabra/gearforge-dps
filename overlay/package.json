@@ -28,7 +28,8 @@
       "assets/**"
     ],
     "win": {
-      "target": "portable"
+      "target": "portable",
+      "icon": "assets/gearforge.ico"
     },
     "portable": {
       "artifactName": "GearforgeOverlay.exe"

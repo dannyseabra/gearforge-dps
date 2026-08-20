@@ -1,9 +1,10 @@
-/* GearforgeOverlay styles.
+/* GearforgeOverlay styles - round 3 design (dps_designs.html variant A).
    Token values copied from gf.css, the Gearforge design system source of
    truth (the overlay cannot link the site's stylesheet, so the needed values
-   are duplicated here with this note). Site rule carried over: the game is
-   hard edges everywhere, so no border-radius anywhere. The site's pixel
-   GameFont is not shipped; monospace stands in for the big DPS number. */
+   are duplicated here with this note). Site rule carried over: hard edges
+   everywhere - the ONE blessed border-radius exception is the metro
+   timeline's circular stops (Danny, 2026-08-20). The site's pixel GameFont
+   is not shipped; monospace stands in for the big DPS number. */
 :root {
   /* type scale - gf.css */
   --fs-xs: 12px; --fs-s: 13px; --fs-m: 14px; --fs-l: 16px;
@@ -29,16 +30,56 @@
 * { box-sizing: border-box; margin: 0; border-radius: 0; }
 [hidden] { display: none !important; }
 
+/* the window itself is transparent; only #panel paints, so the close button
+   can float visually detached above the frame */
 html, body { height: 100%; }
-body { background: var(--bg); color: var(--text); font: var(--fs-m)/1.5 var(--uifont);
+body { background: transparent; color: var(--text); font: var(--fs-m)/1.5 var(--uifont);
        overflow: hidden; display: flex; flex-direction: column; user-select: none; }
-#live { flex: 1; overflow-y: auto; display: flex; flex-direction: column; }
-.bars { flex: 1; }
 
-/* slim header strip: the drag handle for the frameless window */
-.head { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem;
-        padding: .4rem .5rem; border-bottom: 1px solid var(--border); background: var(--panel);
-        -webkit-app-region: drag; }
+#topstrip { height: 36px; flex: none; display: flex; justify-content: flex-end;
+            align-items: flex-start; }
+#closeX { width: 32px; height: 32px; display: flex; align-items: center;
+          justify-content: center; background: var(--panel); border: 1px solid var(--border);
+          color: var(--dim); cursor: pointer; font-size: 18px; line-height: 1;
+          font-family: var(--uifont); padding: 0; -webkit-app-region: no-drag; }
+#closeX:hover { color: var(--text); background: var(--panel2); }
+
+#panel { flex: 1; min-height: 0; display: flex; flex-direction: column;
+         background: var(--bg); border: 1px solid var(--border); }
+#live { flex: 1; overflow-y: auto; }
+
+/* ---- metro-line floor timeline (variant A), at the very top ---- */
+.tlA { padding: .55rem .5rem .3rem; border-bottom: 1px solid var(--border);
+       overflow-x: auto; background: var(--panel); flex: none; }
+.tlA .track { display: flex; align-items: flex-start; }
+/* up to 11 floors in a ~420px window: tight stops, scroll only as a last resort */
+.tlA .stop { flex: 1; min-width: 32px; position: relative; text-align: center; }
+/* connector stops short of both shapes instead of running underneath them */
+.tlA .stop::before { content: ""; position: absolute; top: 9px; left: calc(-50% + 13px);
+                     width: calc(100% - 26px); height: 2px; background: var(--border); }
+.tlA .stop:first-child::before { display: none; }
+.tlA .stop.done::before { background: var(--dim); }
+.tlA .node { position: relative; width: 19px; height: 19px; margin: 0 auto;
+             background: var(--tcol, var(--dim)); display: flex; align-items: center;
+             justify-content: center; }
+.tlA .node .n { font-size: 10px; font-weight: 700; color: var(--bg); line-height: 19px; }
+/* shape language (Danny 2026-08-20): combat/event = circle, chest = gold
+   square, boss/miniboss = red diamond, gathering = green diamond,
+   upgrade = blue square. Circles are the blessed border-radius exception. */
+.tlA .stop.combat .node, .tlA .stop.event .node { border-radius: 50%; }
+.tlA .stop.miniboss .node, .tlA .stop.boss .node, .tlA .stop.gathering .node {
+  transform: rotate(45deg); width: 15px; height: 15px; margin-top: 2px; }
+.tlA .stop.miniboss .node .n, .tlA .stop.boss .node .n, .tlA .stop.gathering .node .n {
+  transform: rotate(-45deg); line-height: 15px; }
+.tlA .stop.cur .node { outline: 2px solid var(--gold); outline-offset: 2px; }
+.tlA .t { font-size: var(--fs-xs); color: var(--dim); margin-top: .3rem;
+          font-variant-numeric: tabular-nums; font-weight: 700; }
+.tlA .stop.cur .t { color: var(--text); }
+
+/* ---- header: DPS + chance row, the drag handle for the frameless window ---- */
+.head { position: relative; padding: .4rem .5rem .35rem; border-bottom: 1px solid var(--border);
+        background: var(--panel); flex: none; -webkit-app-region: drag; }
+.head .top { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; }
 .head .dps { font-family: var(--gamefont); font-size: 24px; }
 .head .cap { color: var(--dim); font-size: var(--fs-xs); }
 .head .right { text-align: right; font-size: var(--fs-xs); color: var(--dim); }
@@ -48,25 +89,16 @@ body { background: var(--bg); color: var(--text); font: var(--fs-m)/1.5 var(--ui
                 font-size: var(--fs-xs); padding: .1rem .35rem; }
 /* visible indicator while the overlay ignores the mouse */
 body.ct .head { background: #2c2410; border-bottom-color: var(--gold); }
-
-/* rally-style room timeline: checkpoint per room, combat clock only */
-.tl { display: flex; gap: .25rem; overflow-x: auto; padding: .25rem .4rem;
-      border-bottom: 1px solid var(--border); background: var(--panel); }
-.tl:empty { display: none; }
-.tli { flex: none; padding: .1rem .45rem; background: var(--panel2);
-       border: 1px solid var(--border); text-align: center; }
-.tli b { display: block; font-size: var(--fs-xs); font-weight: 600; white-space: nowrap; }
-.tli i { display: block; font-style: normal; font-size: var(--fs-xs); color: var(--dim);
-         font-variant-numeric: tabular-nums; }
-.tli.cur { border-color: var(--gold); }
-.tli.cur i { color: var(--text); }
-.t-treasure b { color: var(--gold); }
-.t-relic b { color: var(--accent); }
-.t-gathering b { color: var(--e-healing); }
-.t-miniboss b, .t-boss b { color: var(--danger); }
+/* chance row in bucket colours (replaces the old footer legend + stats) */
+.chances { display: flex; gap: .9rem; font-size: var(--fs-xs); margin-top: .1rem; }
+.chances b { font-weight: 600; }
+.chances i { display: inline-block; width: 8px; height: 8px; margin-right: .3rem; }
+.cCrit { color: var(--gold); } .cCrit i { background: var(--gold); }
+.cHeavy { color: var(--accent); } .cHeavy i { background: var(--accent); }
+.cDev { color: var(--danger); } .cDev i { background: var(--danger); }
 
 .selrow { display: flex; gap: .35rem; align-items: center; padding: .25rem .4rem;
-          border-bottom: 1px solid var(--border); background: var(--panel); }
+          border-bottom: 1px solid var(--border); background: var(--panel); flex: none; }
 .selrow select { flex: 1; min-width: 0; height: 26px; -webkit-app-region: no-drag;
                  background: var(--panel2); border: 1px solid var(--border); color: var(--dim);
                  font-family: var(--uifont); font-size: var(--fs-s); }
@@ -90,18 +122,14 @@ body.ct .head { background: #2c2410; border-bottom-color: var(--gold); }
          border: 1px solid var(--border); color: var(--dim); font-size: var(--fs-xs);
          display: flex; align-items: center; justify-content: center; box-sizing: border-box; }
 
-.foot { display: flex; gap: .8rem; align-items: center; justify-content: space-between;
-        padding: .3rem .5rem; border-top: 1px solid var(--border); color: var(--dim);
-        font-size: var(--fs-xs); background: var(--panel); flex-wrap: wrap; }
-.foot b { color: var(--text); }
-.legend i { display: inline-block; width: 8px; height: 8px; margin-right: .25rem; }
-.legend span + span { margin-left: .6rem; }
+/* separators + the Total damage row inside the table */
+.udiv { border-top: 1px solid var(--border); margin: .4rem 0 .15rem; }
+.trow { display: flex; justify-content: space-between; padding: .1rem .4rem 0 .15rem;
+        font-size: var(--fs-xs); color: var(--dim); }
+.trow b { color: var(--text); font-variant-numeric: tabular-nums; }
 
 #idle { padding: 1.2rem .6rem; text-align: center; color: var(--dim); font-size: var(--fs-s); }
 #idle code { color: var(--text); font-size: var(--fs-xs); }
-
-/* utility section: healing/shielding under the damage bars */
-.udiv { border-top: 1px solid var(--border); margin: .4rem 0 .15rem; }
 
 #abTip { position: fixed; z-index: 10; display: none; background: var(--panel2);
          border: 1px solid var(--border); padding: .4rem .55rem; font-size: var(--fs-xs);

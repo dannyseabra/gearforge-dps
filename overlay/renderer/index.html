@@ -12,28 +12,26 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="head" id="head">
-  <span><span class="dps" id="dps">0</span> <span class="cap">DPS</span></span>
-  <span class="ctflag" id="ctflag" hidden>click-through · Ctrl+Alt+D</span>
-  <span class="right"><span id="elapsed">0:00</span><br><span id="status" class="phase">starting</span></span>
-</div>
-<div class="tl" id="tline"></div>
-<div class="selrow">
-  <select id="logSel" aria-label="Combat log"></select>
-</div>
-
-<div id="live">
-  <div id="idle">Waiting for combat&hellip;</div>
-  <div class="bars" id="bars" style="display:none"></div>
-  <div class="foot" style="display:none" id="foot">
-    <span>Crit <b id="fCrit">0%</b> &nbsp; Heavy <b id="fHeavy">0%</b><span id="fDevWrap"
-    style="display:none"> &nbsp; Dev <b id="fDev">0%</b></span> &nbsp; Total <b id="fTotal">0</b></span>
-    <span class="legend"><span><i style="background:var(--dim)"></i>norm</span><span><i
-      style="background:var(--gold)"></i>crit</span><span><i style="background:var(--accent)"></i>heavy</span><span><i
-      style="background:var(--danger)"></i>dev</span></span>
+<!-- transparent strip: the close button floats above the panel frame -->
+<div id="topstrip"><button id="closeX" title="Hide (the tray icon brings it back)">&times;</button></div>
+<div id="panel">
+  <div class="tlA" id="tline" hidden><div class="track" id="track"></div></div>
+  <div class="head" id="head">
+    <div class="top"><span><span class="dps" id="dps">0</span> <span class="cap">DPS</span></span>
+      <span class="ctflag" id="ctflag" hidden>click-through · Ctrl+Alt+D</span>
+      <span class="right"><span id="elapsed">0:00</span><br><span id="status" class="phase">starting</span></span></div>
+    <div class="chances"><span class="cCrit"><i></i>Crit <b id="cCrit">0%</b></span>
+      <span class="cHeavy"><i></i>Heavy <b id="cHeavy">0%</b></span>
+      <span class="cDev"><i></i>Dev <b id="cDev">0%</b></span></div>
+  </div>
+  <div class="selrow">
+    <select id="logSel" aria-label="Combat log"></select>
+  </div>
+  <div id="live">
+    <div id="idle">Waiting for combat&hellip;</div>
+    <div class="bars" id="bars" style="display:none"></div>
   </div>
 </div>
-
 <div id="abTip"></div>
 
 <script src="renderer.js"></script>

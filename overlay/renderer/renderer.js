@@ -1,6 +1,8 @@
 // GearforgeOverlay renderer: the meter core, ported from Gearforge's web DPS
-// page (dps.html, the "contained split" design). Data arrives as complete
-// JSONL lines over the preload bridge; this file only parses and draws.
+// page (dps.html, the "contained split" design) with the round-3 layout from
+// dps_designs.html variant A (metro floor timeline, chance row under the DPS,
+// Total row inside the table, floating close). Data arrives as complete JSONL
+// lines over the preload bridge; this file only parses and draws.
 "use strict";
 
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
@@ -8,6 +10,21 @@ const kfmt = n => n >= 10000 ? (n / 1000).toFixed(1) + "k" : n >= 1000 ? (n / 10
 const tfmt = ms => { const s = Math.floor(ms / 1000); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
 const ELEMS = ["fire", "cold", "lightning", "void", "physical", "explosive", "healing", "shielding"];
 const ecolor = t => `var(--e-${ELEMS.includes(t) ? t : "physical"})`;
+
+// floor type -> stop colour on the metro timeline. Shape+colour language
+// (Danny 2026-08-20): combat = grey circle, random events = lightning-gold
+// circle, chest = gold square, boss/miniboss = red diamond, gathering =
+// green diamond, upgrade = blue square. Shapes come from the CSS class.
+const TYPE = {
+  combat:   "var(--dim)",
+  miniboss: "var(--danger)",
+  boss:     "var(--danger)",
+  treasure: "var(--gold)",
+  relic:    "var(--accent)",
+  gathering:"var(--e-healing)",
+  event:    "var(--e-lightning)",
+};
+const typeOf = sub => sub.startsWith("random_event") ? "event" : (TYPE[sub] ? sub : "combat");
 
 // ---------- icons: one async probe chain per name ----------
 // Ability icons are NOT bundled (no game art in this repo); they load at
@@ -170,16 +187,17 @@ function ingest(lines) {
   }
 }
 
-// ---------- render (the contained-split design) ----------
-const ROOM_NICE = { combat: "Combat", miniboss: "Miniboss", boss: "Boss",
-  treasure: "Treasure", relic: "Upgrade", gathering: "Gather" };
-const roomLabel = (r, i) => (r.sub.startsWith("random_event") ? "Event"
-  : ROOM_NICE[r.sub] || (r.sub ? r.sub : "Room")) + " " + (i + 1);
+// ---------- render (round 3: metro timeline, chance row, total-in-table) ----------
 function renderTimeline() {
-  document.getElementById("tline").innerHTML = rooms.map((r, i) => {
+  // metro line: numbered stops, shape+colour = room type, bold checkpoint
+  // time under each, gold ring = current floor (its time ticks live)
+  document.getElementById("tline").hidden = !rooms.length;
+  document.getElementById("track").innerHTML = rooms.map((r, i) => {
+    const ty = typeOf(r.sub || "combat");
     const cur = r.cp === null && running;
-    return `<span class="tli${cur ? " cur" : ""} t-${esc(r.sub || "combat")}" title="${esc(r.name)}">
-      <b>${esc(roomLabel(r, i))}</b><i>${tfmt(r.cp === null ? combatClock() : r.cp)}</i></span>`;
+    return `<div class="stop ${ty}${cur ? " cur" : " done"}" style="--tcol:${TYPE[ty]}" title="${esc(r.name)}">
+      <div class="node"><span class="n">${i + 1}</span></div>
+      <div class="t">${tfmt(r.cp === null ? combatClock() : r.cp)}</div></div>`;
   }).join("");
 }
 function render() {
@@ -188,10 +206,14 @@ function render() {
   document.getElementById("dps").textContent = kfmt(combatMs || inCombat ? totals.dmg / (ms / 1000) : 0);
   document.getElementById("elapsed").textContent = tfmt(combatClock());
   renderTimeline();
+  // chance row in bucket colours (replaced the footer legend + stats)
+  document.getElementById("cCrit").textContent = critPct() + "%";
+  document.getElementById("cHeavy").textContent = heavyPct() + "%";
+  document.getElementById("cDev").textContent =
+    (totals.count ? Math.round(100 * totals.devs / totals.count) : 0) + "%";
   const hasData = abil.size > 0;
   document.getElementById("idle").style.display = hasData ? "none" : "block";
   document.getElementById("bars").style.display = hasData ? "block" : "none";
-  document.getElementById("foot").style.display = hasData ? "flex" : "none";
   if (!hasData) return;
   const rows = [...abil.entries()].sort((x, y) => y[1].dmg - x[1].dmg).slice(0, 8);
   const top = rows.length ? rows[0][1].dmg : 1;
@@ -204,13 +226,10 @@ function render() {
         <i class="sH" style="width:${p("H")}%"></i><i class="sD" style="width:${p("D")}%"></i></div>
       <div class="txt">${iconImg(nm)}<span class="nm">${i + 1}. ${esc(nm)}</span>
       <span class="val">${kfmt(a.dmg)} · ${share}%</span></div></div>`;
-  }).join("") + utilityRows();
-  document.getElementById("fCrit").textContent = critPct() + "%";
-  document.getElementById("fHeavy").textContent = heavyPct() + "%";
-  document.getElementById("fDevWrap").style.display = totals.devs ? "" : "none";
-  document.getElementById("fDev").textContent =
-    (totals.count ? Math.round(100 * totals.devs / totals.count) : 0) + "%";
-  document.getElementById("fTotal").textContent = kfmt(totals.dmg);
+  }).join("")
+  // Total inside the table, under the lowest ability, behind a separator
+  + `<div class="udiv"></div><div class="trow"><span>Total damage</span><b>${kfmt(totals.dmg)}</b></div>`
+  + utilityRows();
 }
 const critPct = () => totals.count ? Math.round(100 * totals.crits / totals.count) : 0;
 const heavyPct = () => totals.count ? Math.round(100 * totals.heavies / totals.count) : 0;
@@ -338,6 +357,13 @@ window.gfdps.onClickThrough(on => {
   document.body.classList.toggle("ct", on);
   document.getElementById("ctflag").hidden = !on;
 });
+// opacity is applied here rather than through win.setOpacity: the window is
+// transparent (for the floating close button), and CSS opacity behaves the
+// same on every platform
+window.gfdps.onOpacity(v => { document.body.style.opacity = v; });
+// the floating X hides to the tray; Quit lives in the tray menu (an overlay
+// that fully quits on X annoys re-openers)
+document.getElementById("closeX").addEventListener("click", () => window.gfdps.hide());
 
 // diagnostics: tell main we are alive, then report the parse count when it
 // changes (this is what the smoke test asserts on)

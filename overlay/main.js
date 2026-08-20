@@ -46,16 +46,19 @@ function visibleOnSomeDisplay(b) {
 }
 
 function createWindow() {
-  const bounds = { width: 420, height: 560, ...(settings.bounds || {}) };
+  // height includes the 36px transparent strip that floats the close button
+  // above the panel frame (round-3 design)
+  const bounds = { width: 420, height: 596, ...(settings.bounds || {}) };
   if (bounds.x !== undefined && !visibleOnSomeDisplay(bounds)) { delete bounds.x; delete bounds.y; }
   win = new BrowserWindow({
     ...bounds,
     frame: false,
     resizable: true,
     alwaysOnTop: true,
-    backgroundColor: "#14151c",  // gf.css --bg
+    transparent: true,  // only #panel paints; the strip above it shows the game
+    icon: path.join(__dirname, "assets", "gearforge.ico"), // Danny's pixel gear
     minWidth: 280,
-    minHeight: 200,
+    minHeight: 236,
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),
       contextIsolation: true,
@@ -64,7 +67,6 @@ function createWindow() {
     },
   });
   win.setAlwaysOnTop(true, "screen-saver"); // stays above borderless-fullscreen games
-  win.setOpacity(clampOpacity(settings.opacity ?? 1));
   win.loadFile(path.join(__dirname, "renderer", "index.html"));
   win.removeMenu();
   const remember = () => { if (!win.isMinimized()) { settings.bounds = win.getBounds(); saveSettings(); } };
@@ -74,11 +76,17 @@ function createWindow() {
 }
 
 const clampOpacity = v => Math.min(1.0, Math.max(0.4, Math.round(v * 10) / 10));
+// opacity is CSS-applied by the renderer: the window is transparent (for the
+// floating close button), and win.setOpacity is unreliable on transparent
+// windows on Windows
+function sendOpacity() {
+  if (win && !win.isDestroyed())
+    win.webContents.send("gfdps:opacity", clampOpacity(settings.opacity ?? 1));
+}
 function nudgeOpacity(delta) {
   if (!win) return;
-  const v = clampOpacity((settings.opacity ?? 1) + delta);
-  settings.opacity = v;
-  win.setOpacity(v);
+  settings.opacity = clampOpacity((settings.opacity ?? 1) + delta);
+  sendOpacity();
   saveSettings();
 }
 
@@ -115,7 +123,7 @@ function showAbout() {
 
 function buildTray() {
   if (!tray) {
-    tray = new Tray(nativeImage.createFromPath(path.join(__dirname, "assets", "tray.png")));
+    tray = new Tray(nativeImage.createFromPath(path.join(__dirname, "assets", "gear-tray.png")));
     tray.setToolTip("GearforgeOverlay");
     tray.on("click", () => { if (win) win.isVisible() ? win.hide() : win.show(); });
   }
@@ -204,6 +212,8 @@ ipcMain.on("gfdps:pick", (e, name) => {
   tail.pick = String(name || "");
   tail.file = ""; // force a re-tail (full read) of the new target next tick
 });
+// the floating X hides to the tray; Quit stays in the tray menu
+ipcMain.on("gfdps:hide", () => { if (win) win.hide(); });
 ipcMain.on("gfdps:report", (e, info) => {
   // smoke-test observability: the renderer confirms what it has parsed
   if (info && info.ready) {
@@ -211,6 +221,7 @@ ipcMain.on("gfdps:report", (e, info) => {
     // from byte 0 so the renderer never misses the head of the file
     rendererReady = true;
     tail.file = "";
+    sendOpacity(); // the renderer applies the remembered opacity via CSS
     console.log("renderer ready");
   } else {
     console.log(`renderer parsed ${info.events} events from ${info.file || "?"}`);

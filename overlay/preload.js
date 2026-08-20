@@ -12,6 +12,8 @@ contextBridge.exposeInMainWorld("gfdps", {
   onFiles: cb => ipcRenderer.on("gfdps:files", (e, names) => cb(names)),
   onStatus: cb => ipcRenderer.on("gfdps:status", (e, text) => cb(text)),
   onClickThrough: cb => ipcRenderer.on("gfdps:clickthrough", (e, on) => cb(on)),
+  onOpacity: cb => ipcRenderer.on("gfdps:opacity", (e, v) => cb(v)),
   setPick: name => ipcRenderer.send("gfdps:pick", String(name || "")),
   report: info => ipcRenderer.send("gfdps:report", info),
+  hide: () => ipcRenderer.send("gfdps:hide"),
 });

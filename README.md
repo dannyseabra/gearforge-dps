@@ -38,9 +38,13 @@ Hotkeys (global):
 | `Ctrl+Alt+D` | Toggle click-through (mouse ignores the overlay; header turns gold) |
 | `Ctrl+Alt+Up` / `Ctrl+Alt+Down` | Nudge opacity (0.4 to 1.0) |
 
-Drag the window by its header strip. The tray icon has Show/Hide,
-Click-through, About, and Quit. Position, size, and opacity are remembered.
-The log dropdown replays any previous run; "Live" follows the newest.
+Drag the window by its header strip. The floating X above the panel hides
+the overlay to the tray; the tray icon has Show/Hide, Click-through, About,
+and Quit. Position, size, and opacity are remembered. The log dropdown
+replays any previous run; "Live" follows the newest. The timeline across the
+top shows each floor as a numbered stop: shape and colour give the room type
+(combat circle, gold chest square, red boss diamond, green gathering diamond,
+blue upgrade square), with the combat clock at each floor's end underneath.
 
 Build:
 
