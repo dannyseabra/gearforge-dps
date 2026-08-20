@@ -12,6 +12,12 @@ repo, so every line of code you might run is inspectable:
   web meter at gearforge.dannyseabra.design/dps. Browsers cannot read the
   game's log folder, so this serves it to the web page on 127.0.0.1 only.
 
+<p align="center">
+  <img src="screenshots/overlay.png" width="360" alt="The overlay: floor timeline, DPS, crit/heavy/devastating chances, per-ability split bars, healing and shield lines">
+</p>
+
+![The overlay pinned over a boss fight](screenshots/ingame.jpg)
+
 ## How to install
 
 No installer, no dependencies - each tool is a single portable exe.
@@ -37,10 +43,10 @@ Two independent checks, because "trust me" is not a security model:
   SHA-256 must match the value published in the release notes.
 - **VirusTotal.** Each release's notes link the VirusTotal report for the
   exact files uploaded (the link is keyed to the file's hash, so it can only
-  ever show a scan of the very bytes you downloaded). Note that unsigned
-  Electron apps commonly trip a couple of heuristic engines out of ~70; the
-  point of this repo is that you can read the source and build the exe
-  yourself to compare.
+  ever show a scan of the very bytes you downloaded). The v0.1.0 overlay
+  scored [0/67 - no vendor flagged it](https://www.virustotal.com/gui/file/5accf7566b8db54a7cdfc0136d1ee1a84c137407b79544f286490e414cfc2a61).
+  If a future unsigned build ever trips a heuristic engine, the tie-breaker
+  is this repo: read the source and build the exe yourself to compare.
 
 ## Why open source
 
