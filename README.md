@@ -64,7 +64,7 @@ Hotkeys (global):
 | `Ctrl+Alt+D` | Toggle click-through (mouse ignores the overlay; header turns gold) |
 | `Ctrl+Alt+Up` / `Ctrl+Alt+Down` | Nudge opacity (0.4 to 1.0) |
 
-Drag the window by its header strip. The floating X above the panel hides
+Drag the window by any part of the card that is not a control. The floating X above the panel hides
 the overlay to the tray; the tray icon has Show/Hide, Click-through, About,
 and Quit. The cog next to the X opens settings: an opacity slider and an
 out-of-combat mode (stay as is, fade to a chosen level, collapse to the DPS
