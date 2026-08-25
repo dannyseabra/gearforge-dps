@@ -99,7 +99,35 @@ function roomSub(idx, sub) {
   const r = rooms.find(r => r.idx === idx && !r.sub);
   if (r) r.sub = sub;
 }
-function closeCombat() { inCombat = false; }
+function closeCombat() { inCombat = false; armIdle(); }
+function enterCombat() { inCombat = true; wakeIdle(); }
+
+// ---------- idle mode (settings popover): fade / collapse / hide out of combat ----------
+// inCombat only moves when a log line arrives, so the delay is a plain timer
+// armed when combat closes and cancelled the moment it reopens.
+let prefs = { opacity: 1, idleMode: "off", idleDelay: 5, idleFade: 0.15 };
+let idleTimer = null, idleActive = false;
+function applyOpacity() {
+  document.body.style.opacity = idleActive && prefs.idleMode === "fade" ? prefs.idleFade : prefs.opacity;
+}
+function setIdle(on) {
+  if (on === idleActive) return;
+  idleActive = on;
+  document.body.classList.toggle("idle-collapse", on && prefs.idleMode === "collapse");
+  applyOpacity();
+  if (prefs.idleMode === "hide") window.gfdps.idle(on);
+}
+function armIdle() {
+  if (prefs.idleMode === "off" || idleTimer) return;
+  idleTimer = setTimeout(() => {
+    idleTimer = null;
+    if (!inCombat) setIdle(true);
+  }, prefs.idleDelay * 1000);
+}
+function wakeIdle() {
+  clearTimeout(idleTimer); idleTimer = null;
+  setIdle(false);
+}
 
 function apply(ev) {
   const d = ev.data || {};
@@ -112,7 +140,7 @@ function apply(ev) {
   }
   switch (ev.event) {
     case "LOG_HEADER": clientVersion = d.client_version || ""; break;
-    case "RUN_START": reset(); lastT = ev.run_elapsed_ms || 0;
+    case "RUN_START": reset(); wakeIdle(); lastT = ev.run_elapsed_ms || 0;
       dungeonName = d.dungeon_display_name || ""; partySize = d.party_size || 0;
       phase = dungeonName; break;
     case "ENCOUNTER_START": {
@@ -121,7 +149,7 @@ function apply(ev) {
       // snapshot:true is a mid-encounter resync; it may still be our first
       // sight of an open encounter, so it can open the clock but not the phase
       if (!d.snapshot) phase = sub || phase;
-      if (!NONCOMBAT.has(sub)) inCombat = true;
+      if (!NONCOMBAT.has(sub)) enterCombat();
       break;
     }
     case "ENCOUNTER_END": {
@@ -358,12 +386,65 @@ window.gfdps.onClickThrough(on => {
   document.getElementById("ctflag").hidden = !on;
 });
 // opacity is applied here rather than through win.setOpacity: the window is
-// transparent (for the floating close button), and CSS opacity behaves the
-// same on every platform
-window.gfdps.onOpacity(v => { document.body.style.opacity = v; });
+// transparent (for the floating buttons), and CSS opacity behaves the same
+// on every platform
+window.gfdps.onOpacity(v => { prefs.opacity = v; applyOpacity(); });
 // the floating X hides to the tray; Quit lives in the tray menu (an overlay
 // that fully quits on X annoys re-openers)
 document.getElementById("closeX").addEventListener("click", () => window.gfdps.hide());
+
+// ---------- settings popover (the cog) ----------
+const cogBtn = document.getElementById("cogBtn");
+const settingsBox = document.getElementById("settings");
+const ctl = {
+  opacity: document.getElementById("setOpacity"), idle: document.getElementById("setIdle"),
+  delay: document.getElementById("setDelay"), fade: document.getElementById("setFade"),
+};
+function showPrefs() {
+  ctl.opacity.value = Math.round(prefs.opacity * 100);
+  document.getElementById("setOpacityV").textContent = ctl.opacity.value + "%";
+  ctl.idle.value = prefs.idleMode;
+  ctl.delay.value = prefs.idleDelay;
+  document.getElementById("setDelayV").textContent = prefs.idleDelay + "s";
+  ctl.fade.value = Math.round(prefs.idleFade * 100);
+  document.getElementById("setFadeV").textContent = ctl.fade.value + "%";
+  const off = prefs.idleMode === "off";
+  document.getElementById("delayRow").hidden = off;
+  document.getElementById("fadeRow").hidden = prefs.idleMode !== "fade";
+  document.getElementById("hideNote").hidden = prefs.idleMode !== "hide";
+}
+// main echoes the validated prefs after every patch; a mode change drops any
+// idle state built under the old mode and re-arms if we are out of combat
+window.gfdps.onSettings(s => {
+  const modeChanged = s.idleMode !== prefs.idleMode;
+  prefs = s;
+  if (modeChanged) { wakeIdle(); if (!inCombat) armIdle(); }
+  applyOpacity(); showPrefs();
+});
+const patch = p => window.gfdps.setSettings(p);
+ctl.opacity.addEventListener("input", () => {
+  prefs.opacity = ctl.opacity.value / 100; applyOpacity(); showPrefs();
+  patch({ opacity: prefs.opacity });
+});
+ctl.idle.addEventListener("change", () => patch({ idleMode: ctl.idle.value }));
+ctl.delay.addEventListener("input", () => {
+  prefs.idleDelay = +ctl.delay.value; showPrefs(); patch({ idleDelay: prefs.idleDelay });
+});
+ctl.fade.addEventListener("input", () => {
+  prefs.idleFade = ctl.fade.value / 100; applyOpacity(); showPrefs();
+  patch({ idleFade: prefs.idleFade });
+});
+function toggleSettings(open) {
+  const on = open ?? settingsBox.hidden;
+  settingsBox.hidden = !on;
+  cogBtn.classList.toggle("on", on);
+  if (on) showPrefs();
+}
+cogBtn.addEventListener("click", () => toggleSettings());
+document.addEventListener("pointerdown", e => {
+  if (!settingsBox.hidden && !settingsBox.contains(e.target) && e.target !== cogBtn) toggleSettings(false);
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape") toggleSettings(false); });
 
 // diagnostics: tell main we are alive, then report the parse count when it
 // changes (this is what the smoke test asserts on)

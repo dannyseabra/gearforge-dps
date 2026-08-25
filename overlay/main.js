@@ -20,7 +20,7 @@ const POLL_MS = 250;        // tail cadence
 const LIST_MS = 2000;       // dropdown listing cadence
 const MAX_READ = 4 * 1024 * 1024; // per-tick read cap; a 27MB backlog streams over a few ticks
 
-// ---------- settings (position/size/opacity) ----------
+// ---------- settings (position/size/opacity/idle mode) ----------
 const settingsPath = () => path.join(app.getPath("userData"), "settings.json");
 let settings = {};
 function loadSettings() {
@@ -87,8 +87,25 @@ function nudgeOpacity(delta) {
   if (!win) return;
   settings.opacity = clampOpacity((settings.opacity ?? 1) + delta);
   sendOpacity();
+  sendSettings(); // keeps the popover's slider in step with the hotkey
   saveSettings();
 }
+
+// ---------- renderer-editable prefs (the settings popover) ----------
+// The renderer sends partial patches; main validates every field, stores it,
+// and echoes the full clamped object back. Nothing from the page is trusted.
+const IDLE_MODES = ["off", "fade", "collapse", "hide"];
+const DEFAULTS = { opacity: 1, idleMode: "off", idleDelay: 5, idleFade: 0.15 };
+const num = (v, lo, hi, dflt) => Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : dflt;
+function prefs() {
+  return {
+    opacity: clampOpacity(settings.opacity ?? DEFAULTS.opacity),
+    idleMode: IDLE_MODES.includes(settings.idleMode) ? settings.idleMode : DEFAULTS.idleMode,
+    idleDelay: Math.round(num(settings.idleDelay, 0, 30, DEFAULTS.idleDelay)),
+    idleFade: Math.round(num(settings.idleFade, 0, 0.5, DEFAULTS.idleFade) * 20) / 20,
+  };
+}
+function sendSettings() { send("gfdps:settings", prefs()); }
 
 function setClickThrough(on) {
   clickThrough = on;
@@ -214,6 +231,19 @@ ipcMain.on("gfdps:pick", (e, name) => {
 });
 // the floating X hides to the tray; Quit stays in the tray menu
 ipcMain.on("gfdps:hide", () => { if (win) win.hide(); });
+ipcMain.on("gfdps:settings", (e, patch) => {
+  if (!patch || typeof patch !== "object") return;
+  for (const k of Object.keys(DEFAULTS)) if (k in patch) settings[k] = patch[k];
+  Object.assign(settings, prefs()); // store the clamped values, not the raw patch
+  saveSettings();
+  sendSettings();
+});
+// idle "hide" mode: the renderer decides when (it owns combat state), main
+// does the window work. showInactive so the game keeps keyboard focus.
+ipcMain.on("gfdps:idle", (e, on) => {
+  if (!win || win.isDestroyed()) return;
+  if (on) win.hide(); else if (!win.isVisible()) win.showInactive();
+});
 ipcMain.on("gfdps:report", (e, info) => {
   // smoke-test observability: the renderer confirms what it has parsed
   if (info && info.ready) {
@@ -222,6 +252,7 @@ ipcMain.on("gfdps:report", (e, info) => {
     rendererReady = true;
     tail.file = "";
     sendOpacity(); // the renderer applies the remembered opacity via CSS
+    sendSettings();
     console.log("renderer ready");
   } else {
     console.log(`renderer parsed ${info.events} events from ${info.file || "?"}`);

@@ -66,7 +66,11 @@ Hotkeys (global):
 
 Drag the window by its header strip. The floating X above the panel hides
 the overlay to the tray; the tray icon has Show/Hide, Click-through, About,
-and Quit. Position, size, and opacity are remembered. The log dropdown
+and Quit. The cog next to the X opens settings: an opacity slider and an
+out-of-combat mode (stay as is, fade to a chosen level, collapse to the DPS
+header, or hide the window) with an adjustable delay after the fight ends;
+the next fight, or the tray icon, brings it back. Position, size, and every
+setting are remembered. The log dropdown
 replays any previous run; "Live" follows the newest. The timeline across the
 top shows each floor as a numbered stop: shape and colour give the room type
 (combat circle, gold chest square, red boss diamond, green gathering diamond,

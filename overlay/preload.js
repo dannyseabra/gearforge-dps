@@ -13,7 +13,10 @@ contextBridge.exposeInMainWorld("gfdps", {
   onStatus: cb => ipcRenderer.on("gfdps:status", (e, text) => cb(text)),
   onClickThrough: cb => ipcRenderer.on("gfdps:clickthrough", (e, on) => cb(on)),
   onOpacity: cb => ipcRenderer.on("gfdps:opacity", (e, v) => cb(v)),
+  onSettings: cb => ipcRenderer.on("gfdps:settings", (e, s) => cb(s)),
   setPick: name => ipcRenderer.send("gfdps:pick", String(name || "")),
+  setSettings: patch => ipcRenderer.send("gfdps:settings", patch),
+  idle: on => ipcRenderer.send("gfdps:idle", !!on), // "hide" idle mode only
   report: info => ipcRenderer.send("gfdps:report", info),
   hide: () => ipcRenderer.send("gfdps:hide"),
 });

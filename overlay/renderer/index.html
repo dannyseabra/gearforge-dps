@@ -12,8 +12,8 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<!-- transparent strip: the close button floats above the panel frame -->
-<div id="topstrip"><button id="closeX" title="Hide (the tray icon brings it back)">&times;</button></div>
+<!-- transparent strip: the cog and close buttons float above the panel frame -->
+<div id="topstrip"><button id="cogBtn" title="Settings">&#9881;</button><button id="closeX" title="Hide (the tray icon brings it back)">&times;</button></div>
 <div id="panel">
   <div class="tlA" id="tline" hidden><div class="track" id="track"></div></div>
   <div class="head" id="head">
@@ -31,6 +31,20 @@
     <div id="idle">Waiting for combat&hellip;</div>
     <div class="bars" id="bars" style="display:none"></div>
   </div>
+</div>
+<!-- after #panel on purpose: Chromium builds the frameless drag region in DOM
+     order, so a no-drag element only wins over .head if it comes later -->
+<div id="settings" hidden>
+  <label>Opacity <span><input type="range" id="setOpacity" min="40" max="100" step="10"> <b id="setOpacityV"></b></span></label>
+  <label>Not in combat <select id="setIdle">
+    <option value="off">Stay as is</option>
+    <option value="fade">Fade</option>
+    <option value="collapse">Collapse to header</option>
+    <option value="hide">Hide window</option>
+  </select></label>
+  <label id="delayRow">After <span><input type="range" id="setDelay" min="0" max="30" step="1"> <b id="setDelayV"></b></span></label>
+  <label id="fadeRow">Fade to <span><input type="range" id="setFade" min="0" max="50" step="5"> <b id="setFadeV"></b></span></label>
+  <p id="hideNote" hidden>The next fight or the tray icon brings it back.</p>
 </div>
 <div id="abTip"></div>
 

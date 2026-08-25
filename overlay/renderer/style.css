@@ -34,18 +34,37 @@
    can float visually detached above the frame */
 html, body { height: 100%; }
 body { background: transparent; color: var(--text); font: var(--fs-m)/1.5 var(--uifont);
-       overflow: hidden; display: flex; flex-direction: column; user-select: none; }
+       overflow: hidden; display: flex; flex-direction: column; user-select: none;
+       position: relative; transition: opacity .4s; }
 
 #topstrip { height: 36px; flex: none; display: flex; justify-content: flex-end;
-            align-items: flex-start; }
-#closeX { width: 32px; height: 32px; display: flex; align-items: center;
+            align-items: flex-start; gap: 4px; }
+#topstrip button { width: 32px; height: 32px; display: flex; align-items: center;
           justify-content: center; background: var(--panel); border: 1px solid var(--border);
           color: var(--dim); cursor: pointer; font-size: 18px; line-height: 1;
           font-family: var(--uifont); padding: 0; -webkit-app-region: no-drag; }
-#closeX:hover { color: var(--text); background: var(--panel2); }
+#topstrip button:hover, #topstrip button.on { color: var(--text); background: var(--panel2); }
+#cogBtn { font-size: 16px; }
+
+/* settings popover: floats over the panel, below the strip */
+#settings { position: absolute; top: 36px; right: 0; z-index: 20; min-width: 230px;
+            background: var(--panel); border: 1px solid var(--border); padding: .4rem .6rem;
+            font-size: var(--fs-xs); color: var(--dim); -webkit-app-region: no-drag; }
+#settings label { display: flex; justify-content: space-between; align-items: center;
+                  gap: .6rem; padding: .2rem 0; }
+#settings label > span { display: flex; align-items: center; gap: .4rem; }
+#settings b { color: var(--text); font-weight: 600; min-width: 2.6em; text-align: right;
+              font-variant-numeric: tabular-nums; }
+#settings input[type=range] { width: 100px; accent-color: var(--accent); margin: 0; }
+#settings select { height: 24px; background: var(--panel2); border: 1px solid var(--border);
+                   color: var(--text); font-family: var(--uifont); font-size: var(--fs-xs); }
+#settings p { padding: .2rem 0 .1rem; }
 
 #panel { flex: 1; min-height: 0; display: flex; flex-direction: column;
          background: var(--bg); border: 1px solid var(--border); }
+/* idle "collapse": only the strip and the DPS header stay painted */
+body.idle-collapse #panel { flex: none; }
+body.idle-collapse #tline, body.idle-collapse .selrow, body.idle-collapse #live { display: none; }
 #live { flex: 1; overflow-y: auto; }
 
 /* ---- metro-line floor timeline (variant A), at the very top ---- */
