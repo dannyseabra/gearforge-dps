@@ -59,6 +59,10 @@ body { background: transparent; color: var(--text); font: var(--fs-m)/1.5 var(--
 #settings select { height: 24px; background: var(--panel2); border: 1px solid var(--border);
                    color: var(--text); font-family: var(--uifont); font-size: var(--fs-xs); }
 #settings p { padding: .2rem 0 .1rem; }
+#settings #setSave { display: block; width: 100%; margin-top: .4rem; height: 26px;
+                     background: var(--panel2); border: 1px solid var(--border); color: var(--text);
+                     font-family: var(--uifont); font-size: var(--fs-xs); cursor: pointer; }
+#settings #setSave:hover { border-color: var(--dim); }
 
 /* the whole card is the drag handle, timeline included (Danny 2026-08-25,
    its stop tooltips are the price); interactive children opt out below

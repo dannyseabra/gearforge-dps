@@ -106,10 +106,17 @@ function enterCombat() { inCombat = true; wakeIdle(); }
 // inCombat only moves when a log line arrives, so the delay is a plain timer
 // armed when combat closes and cancelled the moment it reopens.
 let prefs = { opacity: 1, idleMode: "off", idleDelay: 5, idleFade: 0.15 };
-let idleTimer = null, idleActive = false;
+let idleTimer = null, idleActive = false, hovering = false;
+// a faded overlay comes back to full while the mouse is over it, so it can
+// still be used between fights; it drops again when the mouse leaves
 function applyOpacity() {
-  document.body.style.opacity = idleActive && prefs.idleMode === "fade" ? prefs.idleFade : prefs.opacity;
+  const faded = idleActive && prefs.idleMode === "fade" && !hovering;
+  document.body.style.opacity = faded ? prefs.idleFade : prefs.opacity;
 }
+const root = document.documentElement;
+root.addEventListener("mouseenter", () => { hovering = true; applyOpacity(); });
+root.addEventListener("mouseover", () => { if (!hovering) { hovering = true; applyOpacity(); } });
+root.addEventListener("mouseleave", () => { hovering = false; applyOpacity(); });
 function setIdle(on) {
   if (on === idleActive) return;
   idleActive = on;
@@ -441,6 +448,8 @@ function toggleSettings(open) {
   if (on) showPrefs();
 }
 cogBtn.addEventListener("click", () => toggleSettings());
+// settings persist as they change; Save just confirms and closes
+document.getElementById("setSave").addEventListener("click", () => toggleSettings(false));
 document.addEventListener("pointerdown", e => {
   if (!settingsBox.hidden && !settingsBox.contains(e.target) && e.target !== cogBtn) toggleSettings(false);
 });
